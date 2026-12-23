@@ -1,4 +1,5 @@
 
+
 # ESP8266-ZigBee
 ESP8266 802.15.4 ZigBee with no extra hardware.
 
@@ -6,6 +7,11 @@ ESP8266 802.15.4 ZigBee with no extra hardware.
 À VENIR...... :)
 
 <img width="1623" height="815" alt="Capture d’écran 2026-12-22 230747" src="https://github.com/user-attachments/assets/cdfcaa36-1a4e-4e4e-8cb0-1f0bfb760f12" />
+
 <img width="717" height="715" alt="Capture d’écran 2026-12-22 230927" src="https://github.com/user-attachments/assets/c87bb1b0-b9be-44eb-a194-13c00fecaaf4" />
+
+FAKE DEVICE EMULATED FROM ESP8266 ZIGBEE RADIO:
+<img width="1191" height="912" alt="Capture d’écran 2026-12-22 231129" src="https://github.com/user-attachments/assets/8431baf4-066d-4fe2-a705-b66ad3a53985" />
+
 
 
