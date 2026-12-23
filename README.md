@@ -1,9 +1,10 @@
-<img width="874" height="669" alt="Capture d’écran 2026-12-22 233523" src="https://github.com/user-attachments/assets/ff24629e-322b-4bed-8578-ed68274a832a" />
 # ESP8266-ZigBee
 ESP8266 802.15.4 ZigBee with no extra hardware.
 
 > [!WARNING]
 > This project repurposes the ESP8266’s 2.4 GHz Wi-Fi radio through direct I/Q injection and software O-QPSK/DSSS demodulation to implement a bidirectional IEEE 802.15.4 transceiver at 250 kbps, featuring an experimental Zigbee end device, network scanner, packet sniffer and Zigbee2MQTT integration, without any external radio hardware. Certain operations rely on experimental 320 MHz overclocking beyond the ESP8266’s rated specifications.
+
+<img width="874" height="669" alt="Capture d’écran 2026-12-22 233523" src="https://github.com/user-attachments/assets/ff24629e-322b-4bed-8578-ed68274a832a" />
 
 <img width="1623" height="815" alt="Capture d’écran 2026-12-22 230747" src="https://github.com/user-attachments/assets/cdfcaa36-1a4e-4e4e-8cb0-1f0bfb760f12" />
 
