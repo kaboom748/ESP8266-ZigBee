@@ -1,3 +1,4 @@
+<img width="874" height="669" alt="Capture d’écran 2026-12-22 233523" src="https://github.com/user-attachments/assets/ff24629e-322b-4bed-8578-ed68274a832a" />
 # ESP8266-ZigBee
 ESP8266 802.15.4 ZigBee with no extra hardware.
 
