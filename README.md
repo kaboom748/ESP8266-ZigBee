@@ -13,5 +13,8 @@ ESP8266 802.15.4 ZigBee with no extra hardware.
 FAKE DEVICE EMULATED FROM ESP8266 ZIGBEE RADIO:
 <img width="1191" height="912" alt="Capture d’écran 2026-12-22 231129" src="https://github.com/user-attachments/assets/8431baf4-066d-4fe2-a705-b66ad3a53985" />
 
+<img width="1191" height="814" alt="Capture d’écran 2026-12-22 231430" src="https://github.com/user-attachments/assets/171ed7bb-af12-473b-b7c7-87ceb78457c4" />
+
+
 
 
