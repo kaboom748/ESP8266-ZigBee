@@ -1,3 +1,11 @@
+<img width="1197" height="186" alt="Capture d’écran 2026-12-24 100346" src="https://github.com/user-attachments/assets/3a8dde12-a6b7-4587-a21b-f5b5a2c91da7" />
+3. Temporary workaround without modifying the code
+This is the procedure that just worked on COM28.
+1. Remove the device normally from Zigbee2MQTT if it is still listed.
+2. In Radio154, click Stop automatic polling if necessary.
+3. Click Forget locally.
+4. Enable automatic polling BEFORE pairing the device again.
+   
 # ESP8266-ZigBee
 
 **Radio154 0.3.20 · Web Serial UI 1 · Experimental**
