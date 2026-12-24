@@ -1,5 +1,6 @@
 <img width="1608" height="250" alt="Capture d’écran 2026-12-24 043404" src="https://github.com/user-attachments/assets/9794e813-3ab4-4cda-95cc-38189ba8ec2f" />
 <img width="1197" height="186" alt="Capture d’écran 2026-12-24 100346" src="https://github.com/user-attachments/assets/3a8dde12-a6b7-4587-a21b-f5b5a2c91da7" />
+<img width="668" height="822" alt="Capture d’écran 2026-12-24 105300" src="https://github.com/user-attachments/assets/cf9aad35-3980-4add-a6e9-2ed508fb5f8c" />
 Temporary workaround without modifying the code
 Remove the device normally from Zigbee2MQTT if it is still listed.
 In Radio154, click Stop automatic polling if necessary.
