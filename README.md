@@ -18,6 +18,12 @@ FAKE DEVICE EMULATED FROM ESP8266 ZIGBEE RADIO:
 
 <img width="1191" height="814" alt="Capture d’écran 2026-12-22 231430" src="https://github.com/user-attachments/assets/171ed7bb-af12-473b-b7c7-87ceb78457c4" />
 
+Example of projects: 
+Really ZIGBEE ? :) 1$ ....
+<img width="760" height="568" alt="image" src="https://github.com/user-attachments/assets/258cfcde-cb6e-4c48-a130-0898f9ac9ac1" />
+
+
+
 
 
 
