@@ -7,6 +7,7 @@ In Radio154, click Stop automatic polling if necessary.
 Click Forget locally.
 Enable automatic polling BEFORE pairing the device again.
 
+
 "The WEMOS D1 with 4 MB of flash has been tested. Both ESP-01 variants (1 MB and 512 KB) should work in theory, but I believe some code modifications would be needed to support them. Unfortunately, I don't have time to look into that at the moment."
 
    
