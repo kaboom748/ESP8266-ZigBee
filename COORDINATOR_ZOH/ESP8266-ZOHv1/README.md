@@ -57,6 +57,8 @@ Leave the IDE at 160 MHz. The firmware manages the temporary boost. The **500000
 | **D0 (GPIO16)** | **D1 (GPIO5)** | Transmit active and SPI confirmation |
 | G or GND | G or GND | Common ground |
 
+5V - 5V if daisy-chain with 1 usb....
+
 **Check the two different pin pairs first.** D0 on the board connected to Zigbee2MQTT goes to D1 on the receiver. D1 on the Zigbee2MQTT board goes to D8 on the receiver.
 
 Power each board through its own USB connector. Leave the `5V` and `3V3` pins unconnected between boards. The GPIOs use 3.3 V logic. Keep the wires short and clear of the antennas.
