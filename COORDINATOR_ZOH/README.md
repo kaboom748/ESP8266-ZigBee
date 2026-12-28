@@ -10,6 +10,8 @@ SOON
 >   adapter: zoh
 >   baudrate: 500000
 >   rtscts: false
+> advanced:
+>   adapter_concurrent: 1
 > ```
 >
 > Replace `/dev/ttyUSB0` with the actual serial port assigned to your **WEMO-ZOH-Z2M** coordinator.
