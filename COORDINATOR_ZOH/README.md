@@ -72,12 +72,12 @@ The screenshots below come from a test network that used additional host softwar
 
 <img width="1038" height="946" alt="11111" src="https://github.com/user-attachments/assets/4fd9243c-c34f-49b4-8d86-b2622590d0f3" />
 
-**Wiring on board 1** checks six signals and the SPI exchange. Always check the seventh wire, ground, by hand.
+**Wiring on board 1** checks six signals and the SPI exchange. Always check the seventh wire, ground, by hand. 5V - 5V if daisy-chain with 1 usb....
 
 <img width="1442" height="924" alt="222222222" src="https://github.com/user-attachments/assets/57d2f462-65f1-4d63-89ad-0b2e1badcf5c" />
 
 **Survey on board 1** compares channel activity before you create a network. The scan leaves the selected channel unchanged.
-5V - 5V if daisy-chain with 1 usb....
+
 
 <img width="1398" height="919" alt="33333" src="https://github.com/user-attachments/assets/6ffc9c33-6374-4f08-b6aa-19481652c2e0" />
 
