@@ -15,3 +15,10 @@ SOON
 > ```
 >
 > Replace `/dev/ttyUSB0` with the actual serial port assigned to your **WEMO-ZOH-Z2M** coordinator.
+
+
+> [!WARNING]
+> This coordinator requires `adapter_concurrent: 1` in the `advanced` section of your Zigbee2MQTT configuration. The firmware currently supports only one outgoing transmission at a time. Concurrent requests and aggressive polling may cause transmission failures. Avoid polling devices too frequently and stagger requests whenever possible. This coordinator is still experimental and is currently intended for small Zigbee networks with light to moderate traffic.
+
+> [!TIP]
+> This project is ideal for testing Zigbee devices, experimenting with the Zigbee protocol, and hosting your own small Zigbee network when all you have on hand is a pair of Wemos D1 Mini ESP8266 boards. No dedicated Zigbee radio module is required!
