@@ -79,3 +79,7 @@ The screenshots below come from a test network that used additional host softwar
 **Survey on board 1** compares channel activity before you create a network. The scan leaves the selected channel unchanged.
 
 <img width="1398" height="919" alt="33333" src="https://github.com/user-attachments/assets/6ffc9c33-6374-4f08-b6aa-19481652c2e0" />
+
+
+> [!NOTE]
+> **No separate coordinator backup is required with ZOH (Zigbee on Host).** The Zigbee network state, coordinator identity, security keys and device information are stored directly on the host computer rather than in the Wemos firmware. You can replace, reflash or upgrade either Wemos board without normally having to re-pair your Zigbee devices, provided the existing host data is preserved. Regular backups of the entire Zigbee2MQTT data directory, including `zoh.save`, `zoh_config.json`, `configuration.yaml` and `database.db`, are still strongly recommended to protect against data loss or host failure.
