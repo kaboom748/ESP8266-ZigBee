@@ -1,4 +1,5 @@
 
+
 SOON
 
 
@@ -25,3 +26,5 @@ SOON
 > This project is ideal for testing Zigbee devices, experimenting with the Zigbee protocol, and hosting your own small Zigbee network when all you have on hand is a pair of Wemos D1 Mini ESP8266 boards. No dedicated Zigbee radio module is required!
 
 <img width="1908" height="547" alt="Capture d’écran 2026-12-27 222918" src="https://github.com/user-attachments/assets/62657238-e7cd-4c90-85bb-0db4197af10e" />
+
+<img width="1754" height="854" alt="Capture d’écran 2026-12-27 223223" src="https://github.com/user-attachments/assets/396f21df-c7e2-453f-b8ad-82ef1cf8841e" />
