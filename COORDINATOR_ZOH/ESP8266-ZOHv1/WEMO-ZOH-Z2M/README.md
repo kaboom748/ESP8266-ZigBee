@@ -28,7 +28,7 @@ arduino-cli compile --fqbn esp8266:esp8266:d1_mini:xtal=160,mmu=4816,eesz=4M2M W
 
 ## Reference firmware
 
-The [firmware image](bin/WEMO-ZOH-Z2M.ino.bin) matches the verified TX flash recorded on December 27, 2026 at 20:39. Check its SHA-256 against [SHA256SUMS](bin/SHA256SUMS). Each board uses its own image.
+The [firmware image](build/esp8266.esp8266.d1_mini/WEMO-ZOH-Z2M.ino.bin) matches the verified TX flash recorded on December 27, 2026 at 20:39. Check its SHA-256 against the [V1 checksums](../README.md#firmware-files-and-checksums). Each board uses its own image.
 
 ## Wiring
 
