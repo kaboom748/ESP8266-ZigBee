@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Radio154 · Wemos ZOH Coordinator</title>
+<style>
+:root{--ink:#162946;--hint:#516681;--line:#dbe3ed;--accent:#2056cf;--soft:#eff5ff;--bg:#f3f6fa;--warn:#a54718;--ok:#00755f;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--rx:#4be0dc;--tx:#ffb564}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,p,dl,dd,pre{margin:0}
+h1{font-size:clamp(25px,3.5vw,33px);line-height:1.25;letter-spacing:-.04em}
+h2{font-size:16px;letter-spacing:-.02em}
+h3{font-size:14px}
+small,.note,footer{font-size:12px;color:var(--hint)}
+.wrap{width:min(1220px,100%);padding:0 30px;margin:auto}
+.row,.between,.brand,.state,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap{min-height:74px;gap:14px}
+.brand{font-size:19px;font-weight:730;letter-spacing:-.04em;gap:11px}
+.brand svg{width:35px;height:35px;color:var(--accent)}
+.brand span{font-weight:520;color:var(--hint);font-size:14px;letter-spacing:0;border-left:1px solid var(--line);padding-left:12px}
+button,select,input{font:inherit}
+button,select{min-height:37px;border:1px solid #cdd8e6;border-radius:8px;color:var(--ink);background:white;padding:7px 12px;font-size:13px}
+button{cursor:pointer;font-weight:620;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:hover:enabled{background:#f4f7fd;border-color:#a9bbd7}
+button:active:enabled{transform:translateY(1px)}
+button svg,.icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+button.primary{background:var(--accent);border-color:var(--accent);color:white}
+button.dark{background:var(--ink);border-color:var(--ink);color:white}
+button.dark:hover:enabled,button.primary:hover:enabled{background:#1746a6;border-color:#1746a6}
+button.minor{border:0;background:none;color:var(--accent);min-height:30px;padding:4px}
+:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid #6898f5;outline-offset:2px}
+.state{color:var(--hint);font-size:13px;margin-right:6px;font-weight:560}
+.state::before,.status dd::before{content:"";width:8px;height:8px;background:#93a3ba;border-radius:50%;display:inline-block}
+.state.online,.status .on{color:var(--ok)}
+.state.online::before,.status .on::before{background:#008e75;box-shadow:0 0 0 3px #d5f6e9}
+.state.warn::before,.status .off::before{background:#d47730}
+.intro{margin:25px 0 20px}
+.intro p{margin-top:5px;color:var(--hint)}
+.tune{text-align:right}
+#frequency{font:600 19px var(--mono);letter-spacing:-.03em}
+nav{display:flex;gap:22px;border-bottom:1px solid #cfdbea}
+nav button{background:none;border:none;border-bottom:3px solid transparent;border-radius:0;padding:11px 3px;font-size:14px;color:var(--hint)}
+nav button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#activity{display:flex;align-items:center;min-height:50px;gap:9px;color:var(--hint);font-size:13px;padding:10px 0}
+#activity svg{color:var(--accent);flex-shrink:0}
+#activity.warn,#activity.warn svg,.warn{color:var(--warn)}
+.grid,.column,.fields,.metrics{display:grid;gap:16px;min-width:0;align-content:start}
+.grid{grid-template-columns:minmax(0,1fr) minmax(325px,32%)}
+.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 2px 4px #142c5114}
+.pad{padding:18px 20px}
+.tools{padding:15px 20px;gap:12px}
+.tools label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--hint)}
+.tools input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 14px}
+.metrics div{min-width:0}
+dt{font-size:12px;color:var(--hint)}
+dd{font:600 15px/1.4 var(--mono);overflow-wrap:anywhere;margin-top:4px}
+.primaryStats{background:var(--soft);border-radius:9px;padding:14px 16px;margin:0 20px 16px}
+.primaryStats dd{font-size:clamp(18px,2vw,23px);color:#174fae}
+.chart{background:#101e33;color:#b7c8de;padding:14px 20px 12px}
+.chart .between{font:12px var(--mono);margin-bottom:8px}
+.legend i{width:14px;height:3px;display:inline-block;border-radius:3px;vertical-align:middle;margin-right:6px}
+.legend span:first-child{color:var(--rx)}
+.legend span:last-child{color:var(--tx)}
+.legend i{background:currentColor}
+#plot{width:100%;height:161px;display:block}
+.graph{position:relative}
+#plotEmpty{position:absolute;inset:0 0 18px 22px;display:grid;place-content:center;text-align:center;font-size:13px;color:#b7c8de;pointer-events:none}
+#plotEmpty span{background:#101e33;padding:7px 12px;border-radius:6px}
+.strip{border-top:1px solid var(--line);padding:11px 20px;background:#f8faff;font-size:12px;color:var(--hint)}
+.strip b{font:600 12px var(--mono);color:var(--ink)}
+.strip button{font-size:12px}
+#diagnostics{padding:0 20px 18px}
+#diagnostics .alert{color:var(--warn)}
+#retries{padding:0 20px 16px}
+#retries h3{padding:13px 0 10px;border-top:1px solid var(--line)}
+#retries .note{margin-top:10px}
+.status{gap:14px 7px}
+.status dd{font:600 13px system-ui;display:flex;gap:7px;align-items:center}
+.status dd::before{width:6px;height:6px;flex-shrink:0}
+.divider{height:1px;background:var(--line);margin:17px 0}
+.identity{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:8px 15px}
+.identity dd{font-size:13px;text-align:right;margin:0}
+.fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label:not(.auto){font-size:13px;color:var(--hint);font-weight:520;display:grid;gap:5px}
+.fields select{display:block;min-width:0;width:100%;font-family:inherit;padding-inline:8px;color:var(--ink)}
+.full{grid-column:1/-1}
+.actions{margin-top:16px}
+.actions button{flex:auto}
+#flash{font-weight:600;font-size:12px;color:var(--hint);max-width:100%}
+#settings .note{margin-top:11px}
+#settings .tools{padding-bottom:0}
+#settings .pad{padding-top:14px}
+#settings .strip{line-height:1.6}
+#maint{margin-top:10px;width:100%;color:var(--warn)}
+.portModes{display:flex;gap:3px;padding:4px;background:#f3f6fa;border:1px solid var(--line);border-radius:10px}
+.portModes button{flex-direction:column;gap:2px;line-height:1.25;min-height:32px;background:none;border-color:transparent;color:var(--hint);padding:6px 11px}
+.portModes button span{font:600 11px var(--mono);white-space:nowrap;letter-spacing:.02em}
+.portModes button[aria-pressed=true]{color:var(--accent);background:white;border-color:#d9e3f4;box-shadow:0 1px 3px #132b5014;opacity:1}
+#readOnly{font-weight:600;font-size:12px;color:var(--ok);background:#e7f8f3;border-radius:5px;padding:4px 9px}
+#streamInfo{font-size:12px;color:var(--hint)}
+#rxExtra .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+#rxExtra .note{margin-top:12px}
+@media(max-width:1050px){
+  header .wrap{padding-block:12px}
+  .portModes{order:3;width:100%}
+  .portModes button{flex:1}
+}
+@media(max-width:600px){.portModes button{font-size:12px;padding-inline:3px}}
+#help .pad p{color:var(--hint);margin-top:10px}
+#help ol{margin:16px 0 0;padding:0 0 0 22px}
+#help li{padding:0 0 13px 6px}
+#help li::marker{color:var(--accent);font-weight:bold}
+code,pre{font-family:var(--mono)}
+pre{background:#101e33;color:var(--rx);padding:18px 20px;font-size:14px;line-height:1.75;overflow:auto}
+#events{margin:0;padding:0;max-height:435px;overflow:auto;list-style:none;border-top:1px solid var(--line)}
+#events li{padding:12px 20px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:15px;overflow-wrap:anywhere}
+time{font:12px var(--mono);color:var(--hint)}
+#journalEmpty{text-align:center;padding:48px 16px;color:var(--hint)}
+footer{margin:19px 0 28px;gap:6px}
+dialog{padding:22px;border-radius:14px;border:1px solid var(--line);color:var(--ink);width:min(420px,92%);box-shadow:0 16px 48px #182a4e33}
+dialog::backdrop{background:#10203a6b}
+dialog p{margin:10px 0 18px;color:var(--hint)}
+dialog .actions{justify-content:end}
+@media(min-width:831px){
+  #overview>.column:first-child{grid-template-rows:1fr auto}
+  #overview>.column:first-child>.card:first-child{display:flex;flex-direction:column}
+  .chart{flex:1;display:flex;flex-direction:column}
+  .graph{flex:1;min-height:161px}
+  #plot{position:absolute;inset:0;height:100%}
+}
+@media(max-width:990px){.wrap{padding:0 18px}.grid{grid-template-columns:minmax(0,1fr) 305px;gap:12px}.pad,.tools,.strip{padding-inline:15px}.primaryStats{margin-inline:15px}.brand span{display:none}.metrics{gap:13px 7px}.primaryStats dd{font-size:17px}.chart{padding-inline:14px}}
+@media(max-width:830px){.grid{grid-template-columns:minmax(0,1fr)}header .wrap{padding-block:12px}.brand span{display:block}.column{gap:12px}.tools{gap:8px}}
+@media(max-width:600px){.wrap{padding-inline:12px}header .row{width:100%;gap:6px}.state{margin-right:auto}.intro{margin:19px 0 11px;gap:8px}.tune{text-align:left;display:flex;align-items:center;gap:8px}#frequency{font-size:15px}.intro p{font-size:13px}nav{justify-content:space-between;gap:5px}nav button{font-size:13px;min-width:0}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.primaryStats{padding:12px 14px}.primaryStats dd{font-size:19px}button{padding-inline:9px}#activity{font-size:12px}#diagnostics{padding-inline:15px}.tools .row{gap:8px}.legend{gap:8px}.chart .between{font-size:11px}.identity dd{font-size:12px}.brand span{font-size:13px}}
+#wiring{display:grid;gap:14px}
+#wireDeck{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+#wireDeck>div{min-width:0}
+.wireView{background-color:#101e33;background-image:radial-gradient(#243953 1px,transparent 1px);background-size:17px 17px;color:#ddeafc}
+.wireView .between{padding:14px 18px 0;font:600 12px var(--mono);gap:6px}
+.wireView .between b{color:var(--tx)}
+.wireView .between span:last-child b{color:var(--rx)}
+#wirePicture{display:block;width:100%;font:600 16px var(--mono);user-select:none}
+#wirePicture text{pointer-events:none}
+.wireTrace{cursor:pointer;transition:opacity .12s}
+.wireTrace.faint{opacity:.18}
+.wireTrace:hover .traceTag,.wireTrace.selected .traceTag{fill:#264261;stroke-width:2.8px}
+#wireZoom{overflow-x:auto}
+#wireZoom:focus-visible{outline-offset:-3px}
+#wireMagnify{display:none;background:#193351;border-color:#466682;color:#deebff;min-height:28px;font-size:11px;padding:3px 8px}
+.wireView .note{padding:0 18px 15px;color:#bbcce4}
+.wireReport{padding:16px}
+#wireSummary{font-size:15px;line-height:1.35}
+#wireTime{font:12px var(--mono);color:var(--hint)}
+#wireRows{margin:10px 0}
+#wireRows button{display:grid;grid-template-columns:9px 1fr 78px auto;gap:8px;padding:9px 6px;width:100%;justify-content:start;text-align:left;border:1px solid transparent;border-bottom-color:#e7edf4;border-radius:0;font-size:12px}
+#wireRows button:hover,#wireRows button[aria-pressed=true]{background:var(--soft);border-color:#c7dafe;border-radius:7px}
+.wireSwatch{height:18px;width:6px;border-radius:5px;box-shadow:inset 0 0 0 1px #142c5126}
+#wireRows code{color:var(--hint);white-space:nowrap;font-size:12px}
+.wireResult{color:var(--hint);font-weight:600;max-width:115px;overflow-wrap:anywhere}
+.wireResult.good,#wireSummary.good{color:var(--ok)}
+.wireResult.fault,#wireSummary.fault{color:#ae2534}
+#wireDetail{min-height:38px;color:var(--hint);font-size:12px}
+#wireTip{max-width:680px;margin-top:3px;color:var(--hint);font-size:13px}
+#wireSpi{font-size:12px;font-weight:650}
+#wireSpi.good{color:var(--ok)}
+#wireFooter{gap:6px 15px}
+#lastQuality{font-variant-numeric:tabular-nums}
+#surveyTip{font-size:13px;color:var(--hint);margin-top:3px;max-width:690px}
+#surveyPlot{padding:17px 20px 13px;background:#101e33;color:#d9e7fa}
+#surveyPlot .between{gap:12px;font:12px var(--mono)}
+#surveyLegend{color:#aabed7;gap:18px}
+#surveyLegend span::before{display:inline-block;content:"";width:8px;height:8px;border-radius:2px;background:var(--tx);margin-right:7px}
+#surveyLegend span:last-child::before{background:var(--rx)}
+#channels{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin:16px 0 9px}
+#channels button{position:relative;flex-direction:column;gap:0;min-width:0;min-height:0;padding:0 1px 7px;font:600 13px var(--mono);border-radius:7px;background:transparent;border:1px solid transparent;color:#e4edfc}
+#channels button:hover:enabled,#channels button[aria-pressed=true]{border-color:#7795b8;background:#243e5e}
+#channels button:disabled{opacity:1;color:#8ca3c2}
+#channels button:focus-visible{outline-color:white;outline-offset:-3px}
+#channels .score{font-size:12px;font-weight:400;padding:8px 0}
+#channels .active{color:var(--tx)}
+#channels .suggestion{color:var(--rx)}
+.track{width:100%;height:160px;display:flex;position:relative;justify-content:center;align-items:end;margin-bottom:9px;background:repeating-linear-gradient(#304660 0 1px,transparent 1px 25%);border-bottom:1px solid #4a617c}
+.bar{width:min(58%,30px);border-radius:4px 4px 0 0;background:#7babf5}
+.active .bar{background:var(--tx)}
+.suggestion .bar{background:var(--rx)}
+.mean{position:absolute;width:min(78%,39px);height:2px;background:white;box-shadow:0 1px 2px #08111b}
+.axisLabel{font:12px var(--mono);color:#b4cae3}
+#surveyStats{margin-top:15px}
+#surveyStats dd{font-size:17px}
+#surveyTime{font:12px var(--mono);color:var(--hint)}
+#surveyEmpty{padding:14px 0 2px 0;color:var(--hint);font-size:13px}
+#surveyPlot [aria-pressed=true] .score{font-weight:700}
+@media(max-width:880px){
+  #channels{grid-template-columns:repeat(8,minmax(0,1fr));row-gap:9px}
+  .track{height:92px}
+}
+@media(max-width:600px){
+  #surveyPlot{padding:14px 9px}
+  #surveyControls{width:100%}
+  #surveyControls button{flex:1}
+  #channels{gap:5px 0}
+  #channels .score{font-size:10px}
+  #surveyLegend{gap:8px}
+  #surveyStats dd{font-size:14px}
+}
+@media(max-width:1040px){#wireDeck{grid-template-columns:1fr}.wireReport{padding:15px}#wireRows button{grid-template-columns:9px 1fr 105px 135px}}
+@media(max-width:660px){
+  #wireMagnify{display:inline-flex}
+  #wireZoom.magnified #wirePicture{min-width:740px}
+  #wireRows button{grid-template-columns:7px 1fr 66px auto;gap:4px}
+  #wireRows code{font-size:11px}
+  #wireRows .wireResult{max-width:105px}
+  #wireControls{width:100%}#wireControls button{flex:1}
+  .wireView .between,.wireView .note{padding-inline:12px}
+  .wireView .between{font-size:11px}
+  .wireView .between span{display:flex;flex-direction:column;font-size:10px}
+  .wireView .between span:last-child{text-align:right}
+  .wireView .between b{font-size:11px}
+  nav button{font-size:12px;padding-inline:1px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap between">
+  <div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M5 18h5l3-9 5 18 4-15 3 6h6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Radio154 <span>Wemos · ZOH</span></div>
+  <div class="portModes" role="group" aria-label="Connection mode">
+    <button id="rxMode" aria-pressed="true">Diagnostics <span>WEMO-SPI-SLAVE</span></button>
+    <button id="masterMode" aria-pressed="false">Maintenance <span>WEMO-ZOH-Z2M</span></button>
+  </div>
+  <div class="row"><span id="state" class="state" role="status">Offline</span>
+    <button id="choose" hidden>Choose port</button>
+    <button id="connect" class="dark"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2v5m6-5v5M4 7h12v2a6 6 0 0 1-12 0ZM10 15v3"/></svg><span id="connectText">Connect via USB</span></button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="intro between">
+    <div><h1>Zigbee coordinator</h1><p>Dual154 · Two ESP8266 boards linked via SPI · IEEE 802.15.4</p></div>
+    <div class="tune"><div id="frequency">— MHz</div><small id="tuning">Channel unconfirmed</small></div>
+  </div>
+  <nav aria-label="Console sections">
+    <button aria-pressed="true" aria-controls="overview">Overview</button>
+    <button aria-pressed="false" aria-controls="survey">Survey</button>
+    <button aria-pressed="false" aria-controls="wiring">Wiring</button>
+    <button aria-pressed="false" aria-controls="journal">Log</button>
+    <button aria-pressed="false" aria-controls="help">Zigbee2MQTT</button>
+  </nav>
+  <div id="activity" role="status"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8v.5"/></svg><span id="notice">Select the USB port for WEMO-SPI-SLAVE. Zigbee2MQTT can keep using WEMO-ZOH-Z2M.</span></div>
+  <div id="overview" class="grid">
+    <div class="column">
+      <section class="card">
+        <div class="tools between"><h2>Radio activity</h2><span id="readOnly">Read-only</span><div class="row" id="pollControls" hidden>
+          <label class="auto"><input type="checkbox" id="auto" checked> Every 2 s</label>
+          <button id="refresh" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 8a7 7 0 1 0-.6 6M17 3v5h-5"/></svg>Refresh</button>
+        </div></div>
+        <dl class="metrics primaryStats">
+          <div><dt>Frames received</dt><dd id="rx">—</dd></div>
+          <div><dt>Requests sent</dt><dd id="tx">—</dd></div>
+          <div><dt>ACKs sent</dt><dd id="acks">—</dd></div>
+          <div><dt>Requests acknowledged</dt><dd id="txAck">—</dd></div>
+        </dl>
+        <div class="chart">
+          <div class="between"><div class="row legend"><span><i></i>RX</span><span><i></i>Initial TX</span></div><span>Frames/s · Last 60 s</span></div>
+          <div class="graph"><canvas id="plot" role="img" aria-label="RX and TX traffic over the last minute"></canvas><div id="plotEmpty"><span>Waiting for the first readings</span></div></div>
+        </div>
+        <div class="strip between"><span>Last update <b id="last">—</b></span><span id="lastQuality" title="Quality of the last received frame, on a scale of 1 to 255. A dash indicates unavailable data.">Last RX LQI <b id="lqi">—</b></span><span>Total listening time <b id="listenMs">—</b></span></div>
+      </section>
+      <section class="card">
+        <div class="tools between"><h2>Diagnostics</h2><span id="streamInfo">No reports yet</span><button class="minor" id="clear" hidden disabled>Reset counters</button></div>
+        <dl class="metrics" id="diagnostics">
+          <div><dt>Failed (no ACK)</dt><dd id="noAck">—</dd></div>
+          <div><dt>Channel busy</dt><dd id="busy">—</dd></div>
+          <div><dt>Timing slips</dt><dd id="slips">—</dd></div>
+          <div><dt>RX overflows</dt><dd id="drops">—</dd></div>
+          <div><dt>Errors</dt><dd id="errors">—</dd></div>
+          <div><dt>RX windows</dt><dd id="windows">—</dd></div>
+          <div><dt>Free TX RAM</dt><dd id="heap">—</dd></div>
+          <div><dt id="timeLabel">RX uptime</dt><dd id="elapsedMs">—</dd><dd id="uptimeMs" hidden>—</dd></div>
+        </dl>
+        <div id="retries">
+          <h3>Retries and duplicates</h3>
+          <dl class="metrics">
+            <div><dt>MAC retries</dt><dd id="retry">—</dd></div>
+            <div><dt>Success after retry</dt><dd id="recovered">—</dd></div>
+            <div><dt>RX duplicates discarded</dt><dd id="dup">—</dd></div>
+            <div><dt>CCA backoffs</dt><dd id="backoff">—</dd></div>
+          </dl>
+          <p class="note" id="retryHint">Each request counts once. The TX graph excludes retransmissions.</p>
+        </div>
+      </section>
+    </div>
+    <div class="column">
+      <section class="card pad" id="rxExtra">
+        <h2>Receiver · WEMO-SPI-SLAVE</h2>
+        <div class="divider"></div>
+        <dl class="identity">
+          <dt>Channel</dt><dd id="rxChannel">—</dd>
+          <dt>RX gain</dt><dd id="rxGain">—</dd>
+          <dt>RF path</dt><dd id="rxPath">—</dd>
+          <dt>RX decoding</dt><dd id="rxDecode">—</dd>
+        </dl>
+        <div class="divider"></div>
+        <dl id="rxMetrics" class="metrics">
+          <div><dt>Listening time · 1 min</dt><dd id="listenRate">—</dd></div>
+          <div><dt>SFD detections</dt><dd id="sync">—</dd></div>
+          <div><dt>Invalid lengths</dt><dd id="phrBad">—</dd></div>
+          <div><dt>Radio FCS errors</dt><dd id="crcBad">—</dd></div>
+          <div><dt>Ambiguous decisions</dt><dd id="ambiguous">—</dd></div>
+          <div><dt>Peak RX queue depth</dt><dd id="peak">—</dd></div>
+          <div><dt>Free RX RAM</dt><dd id="rxHeap">—</dd></div>
+          <div><dt>Dropped reports</dt><dd id="diagLost">—</dd></div>
+          <div><dt>Rejected SPI blocks</dt><dd id="spiBad">—</dd></div>
+          <div><dt>Reports missed by PC</dt><dd id="seqLost">—</dd></div>
+        </dl>
+        <p class="note">Listening time is estimated from the reports available over the last minute. FCS errors apply to radio frames. The PC counts gaps in report sequence numbers since the USB connection opened.</p>
+      </section>
+      <section class="card" id="settings" hidden>
+        <div class="tools between"><h2>Radio settings</h2><span id="flash">Not read yet</span></div>
+        <div class="pad">
+          <div class="fields">
+            <label>Channel<select id="channel" disabled><option value="">—</option></select></label>
+            <label>RX gain<select id="gain" disabled><option value="">—</option></select></label>
+            <label class="full">RF path<select id="path" disabled><option value="">—</option><option value="1">1 · 0x1FE</option><option value="2">2 · 0x1E6</option></select></label>
+            <label class="full">RX decoding<select id="coherent" disabled><option value="">—</option><option value="0">Differential</option><option value="1">Coherent</option></select></label>
+          </div>
+          <div class="actions"><button class="primary" id="apply" disabled>Apply</button><button id="save" disabled>Save to flash</button></div>
+          <p class="note" id="configHint">Click Apply to update the settings in RAM. Save to flash keeps all four settings after a restart.</p>
+          <button id="maint" hidden disabled>Stop radio</button>
+        </div>
+        <p class="strip">Zigbee2MQTT resumes control of the channel and network when it reconnects.</p>
+      </section>
+      <section class="card pad">
+        <div class="between"><h2>Wemos status</h2><small id="firmware">Dual154 ZOH</small></div>
+        <div class="divider"></div>
+        <dl class="metrics status">
+          <div><dt>PHY</dt><dd id="phy">—</dd></div>
+          <div><dt>SPI</dt><dd id="spi">—</dd></div>
+          <div><dt>RX stream</dt><dd id="stream">—</dd></div>
+          <div><dt>Max TX power</dt><dd id="txMax">—</dd></div>
+        </dl>
+        <div class="divider"></div>
+        <dl class="identity">
+          <dt>IEEE address</dt><dd id="eui">—</dd>
+          <dt>PAN ID</dt><dd id="pan">—</dd>
+          <dt>Short address</dt><dd id="short">—</dd>
+        </dl>
+      </section>
+    </div>
+  </div>
+  <section id="survey" class="card" hidden aria-labelledby="surveyTitle">
+    <div class="tools between">
+      <div><h2 id="surveyTitle">Channel energy survey</h2><p id="surveyTip"></p></div>
+      <div class="row" id="surveyControls">
+        <button id="surveyMode">Use WEMO-ZOH-Z2M</button>
+        <button id="surveyRefresh" hidden>Refresh status</button>
+        <button id="surveyStop" hidden>Stop radio</button>
+        <button id="surveyRun" class="primary" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 14V6m4 11V3m4 10V7m4 9V4m4 8V8"/></svg><span id="surveyAction">Scan channels</span></button>
+      </div>
+    </div>
+    <div id="surveyPlot">
+      <div class="between">
+        <span id="surveyScale">Relative energy · 2.4 GHz</span>
+        <div id="surveyLegend" class="row" hidden><span id="surveyCurrent"></span><span id="surveySuggestion"></span></div>
+      </div>
+      <div id="channels" role="group" aria-label="Zigbee channels 11 through 26"></div>
+      <div class="between axisLabel"><span>Channels 11–26</span><span>2405–2480 MHz</span></div>
+    </div>
+    <div class="pad">
+      <div class="between"><h3 id="surveySummary" role="status">No survey yet</h3><span id="surveyTime"></span></div>
+      <p id="surveyEmpty">Select a channel after scanning to inspect its energy and occupancy.</p>
+      <dl id="surveyStats" class="metrics" hidden>
+        <div><dt>Busy samples</dt><dd id="surveyBusy"></dd></div>
+        <div><dt>Occupancy</dt><dd id="surveyRatio"></dd></div>
+        <div><dt>Mean energy</dt><dd id="surveyMean"></dd></div>
+        <div><dt>Peak energy</dt><dd id="surveyPeak"></dd></div>
+      </dl>
+    </div>
+    <div class="strip">Energy readings are relative. Occupancy is the share of sampled blocks above the radio’s busy threshold. This snapshot includes other 2.4 GHz traffic. A survey never applies a new channel.</div>
+  </section>
+  <section id="wiring" class="card" hidden aria-labelledby="wireTitle">
+    <div class="tools between">
+      <div><h2 id="wireTitle">Wemos D1 mini · Wiring test</h2><p id="wireTip"></p></div>
+      <div class="row" id="wireControls">
+        <button id="wireMode">Use WEMO-ZOH-Z2M</button>
+        <button id="wireRefresh" hidden>Refresh status</button>
+        <button id="wireStop" hidden>Stop radio</button>
+        <button id="wireTest" class="primary" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 5h4a4 4 0 0 1 0 8H8m-2-8a2 2 0 1 0-4 0 2 2 0 0 0 4 0Zm0 8a2 2 0 1 0-4 0 2 2 0 0 0 4 0ZM16 2v4m-2-2h4"/></svg><span id="wireAction">Test wiring</span></button>
+      </div>
+    </div>
+    <div id="wireDeck">
+      <div class="wireView">
+        <div class="between"><span><b>TX</b> WEMO-ZOH-Z2M</span><button id="wireMagnify" aria-pressed="false" aria-controls="wireZoom">Zoom in</button><span><b>RX</b> WEMO-SPI-SLAVE</span></div>
+        <div id="wireZoom" tabindex="0" aria-label="Scrollable wiring diagram">
+          <svg id="wirePicture" viewBox="0 0 1000 450" role="img" aria-labelledby="wireCaption">
+            <title id="wireCaption">Expected connections, viewed from the antenna side with USB at the bottom. Select a signal in the results to trace it.</title>
+            <defs>
+              <linearGradient id="pcb" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#1686ac"/><stop offset="1" stop-color="#084f88"/></linearGradient>
+              <linearGradient id="shield" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#d4e1e7"/><stop offset=".52" stop-color="#98b0c5"/><stop offset="1" stop-color="#d9e5ef"/></linearGradient>
+              <g id="module">
+                <rect x="2" y="7" width="210" height="272" rx="14" fill="#030d1c" opacity=".5"/>
+                <rect width="210" height="272" rx="14" fill="url(#pcb)" stroke="#389ac7" stroke-width="2"/>
+                <path d="M22 31h22l10 10h103l9-9h22M27 225h13l20 20h92l18-18h16M48 268v-9h31m81 9v-9h-25" fill="none" stroke="#4ea7c5" stroke-width="1.6"/>
+                <rect x="56" width="98" height="193" fill="#112532" rx="4"/>
+                <path d="M65 34V9h12v17h10V9h11v17h11V9h11v17h10V9h14v25" fill="none" stroke="#f5c76f" stroke-width="4"/>
+                <rect x="59" y="40" width="92" height="143" rx="5" fill="url(#shield)" stroke="#ecf5fb" stroke-width="2"/>
+                <path d="M65 54v-7h8m65 0h7v7m0 115v7h-7m-65 0h-8v-7" stroke="#7c91a2" stroke-width="2" fill="none"/>
+                <g text-anchor="middle" fill="#30465d">
+                  <text x="105" y="92" font-size="14">ESP8266</text>
+                  <text x="105" y="110" font-size="11">802.11 b/g/n</text>
+                  <g fill="#3d586e"><rect x="81" y="130" width="5" height="7"/><rect x="90" y="124" width="5" height="13"/><rect x="99" y="118" width="5" height="19"/></g>
+                  <circle cx="128" cy="129" r="6" fill="none" stroke="#526d82" stroke-width="3"/>
+                </g>
+                <rect x="66" y="204" width="78" height="25" rx="4" fill="#073758"/>
+                <text x="105" y="222" fill="#edf9ff" text-anchor="middle" font-size="16">D1 mini</text>
+                <rect x="73" y="240" width="64" height="36" rx="4" fill="url(#shield)" stroke="#f0fbff"/>
+                <rect x="80" y="264" width="50" height="8" rx="3" fill="#243851"/>
+                <path d="M82 245v11m46-11v11" stroke="#506376" stroke-width="3"/>
+                <path d="M28 249h16m122 0h16" stroke="#d6f0f7" stroke-width="5"/>
+              </g>
+            </defs>
+            <g id="wireBoards"></g><g id="wireNets"></g><g id="wireDetected" pointer-events="none"></g>
+          </svg>
+        </div>
+        <p class="note" id="wireLegend">Expected wiring · Antennas up, USB down. Select a signal to follow its path.</p>
+      </div>
+      <div class="wireReport">
+        <div class="between"><h3 id="wireSummary" role="status">Reference diagram</h3><span id="wireTime"></span></div>
+        <div id="wireRows" role="group" aria-label="Signal, expected master and receiver pins, test result"></div>
+        <p id="wireDetail" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="strip between" id="wireFooter">
+      <span id="wireSpi">SPI not tested</span><span>Power off both boards before rewiring. Connect G to G. Ground continuity needs a separate check.</span>
+    </div>
+  </section>
+  <section class="card" id="journal" hidden>
+    <div class="tools between"><h2>Console log</h2><button id="clearLog" class="minor">Clear log</button></div>
+    <p id="journalEmpty">The log is empty.</p><ol id="events"></ol>
+    <p class="strip">This tab keeps the last 100 events in memory. The console ignores radio frames and network keys.</p>
+  </section>
+  <div class="grid" id="help" hidden>
+    <section class="card pad">
+      <h2>Monitor the radio while Zigbee2MQTT is running</h2>
+      <p>Keep WEMO-ZOH-Z2M connected to Zigbee2MQTT and plug WEMO-SPI-SLAVE into a second USB port. In Chrome or Edge on a desktop computer, choose <b>Diagnostics · WEMO-SPI-SLAVE</b>, then select the receiver’s port. Reports arrive automatically.</p>
+      <p>The names in this console identify the two boards. The USB picker may show only the adapter name and the port assigned by your computer.</p>
+      <p>The page does not request changes to DTR or RTS. Depending on the USB driver, opening the port may briefly reset the board.</p>
+      <div class="divider"></div>
+      <h2>Change the SPI master settings</h2>
+      <ol>
+        <li><b>Close diagnostics and stop Zigbee2MQTT.</b> Close any serial monitor connected to the Wemos SPI master.</li>
+        <li><b>Choose Maintenance · WEMO-ZOH-Z2M.</b> Click “Connect via USB” and select the SPI master’s port. The console reads the counters without starting the radio stream.</li>
+        <li><b>Apply the settings you want.</b> To keep them after a restart, stop the radio if it is running, then confirm that you want to save the settings to flash.</li>
+        <li><b>Release the port</b> using the button at the top of the page before restarting Zigbee2MQTT.</li>
+      </ol>
+      <p>Use a version of Zigbee2MQTT that supports the <code>zoh</code> adapter. The host software manages the network and can override the channel setting.</p>
+    </section>
+    <section class="card">
+      <div class="tools between"><h2>configuration.yaml</h2><button class="minor" id="copy">Copy</button></div>
+      <pre id="yaml">serial:
+  adapter: zoh
+  port: &lt;serial-port&gt;
+  baudrate: 500000
+  rtscts: false</pre>
+      <p class="strip">Replace <code>&lt;serial-port&gt;</code> with the system port assigned to <b>WEMO-ZOH-Z2M</b>. Merge these values into the existing <code>serial</code> section.</p>
+    </section>
+  </div>
+  <footer class="between"><span>Radio154 · Local Web Serial console</span><span><span id="portLabel">WEMO-SPI-SLAVE</span> · 500,000 baud · 8N1 · Spinel over HDLC</span></footer>
+</main>
+<dialog id="confirm" aria-labelledby="question">
+  <h2 id="question"></h2><p id="details"></p>
+  <div class="actions"><button id="cancel" autofocus>Cancel</button><button id="accept" class="primary">Confirm</button></div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const number=n=>n.toLocaleString('en-CA');
+const clock=()=>new Date().toLocaleTimeString('en-CA',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const frequency=ch=>2405+5*(ch-11);
+const configKeys=['channel','gain','path','coherent'];
+const metrics=['rx','tx','acks','txAck','noAck','busy','slips','errors','drops','windows','listenMs','uptimeMs','heap'];
+const retryCounters=['retry','recovered','dup','backoff'];
+const rxCounters=['seq','sync','phrBad','crcBad','ambiguous','peak','rxHeap','elapsedMs','diagLost','spiBad'];
+const switches=['phy','spi','stream','txMax'];
+const ranges={channel:[11,26],gain:[0,5],path:[1,2],coherent:[0,1]};
+for(const key of ['channel','gain']){
+  const [min,max]=ranges[key];
+  for(let value=min;value<=max;value++) $(key).add(new Option(value,value));
+}
+for(const key of configKeys){
+  $(key).options[0].disabled=true;
+  $(key).onchange=sync;
+}
+function notice(message,bad=false){
+  $('notice').textContent=message;
+  $('activity').classList.toggle('warn',bad);
+}
+function log(message,bad=false){
+  const row=document.createElement('li'),stamp=document.createElement('time');
+  stamp.textContent=clock();
+  if(bad)row.className='warn';
+  row.append(stamp,document.createTextNode(message));
+  $('events').prepend(row);
+  if($('events').childElementCount>100)$('events').lastChild.remove();
+  $('journalEmpty').hidden=true;
+}
+function report(message,bad=false){notice(message,bad);log(message,bad)}
+function duration(ms){
+  const sec=Math.floor(ms/1000);
+  return [Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+
+// Spinel vendor property 0x3c01 packs as 81 78. No RAW stream subscription.
+// Restrict parsing to the expected transaction, interface and property.
+function fcs(bytes){
+  let v=0xffff;
+  for(const b of bytes){
+    v^=b;
+    for(let bit=0;bit<8;bit++)v=(v>>>1)^((v&1)?0x8408:0);
+  }
+  return v;
+}
+function requestBytes(tid,command){
+  const body=[0x80|tid,command?3:2,0x81,0x78,...new TextEncoder().encode(command)];
+  const check=fcs(body)^0xffff,wire=[0x7e];
+  for(const b of [...body,check&255,check>>>8]){
+    if([0x7e,0x7d,0x11,0x13,0xf8].includes(b))wire.push(0x7d,b^0x20);
+    else wire.push(b);
+  }
+  return Uint8Array.from([...wire,0x7e]);
+}
+function decoder(onFrame){
+  const data=new Uint8Array(2048);
+  let n=0,escaped=false,inside=false;
+  return chunk=>{
+    for(const b of chunk){
+      if(b===0x7e){
+        if(inside&&!escaped&&n>=6){
+          const frame=data.subarray(0,n);
+          if(fcs(frame)===0xf0b8)onFrame(frame.subarray(0,n-2));
+        }
+        n=0;escaped=false;inside=true;
+      }else if(inside){
+        if(n===data.length){inside=false;continue}
+        if(escaped){data[n++]=b^0x20;escaped=false}
+        else if(b===0x7d)escaped=true;
+        else data[n++]=b;
+      }
+    }
+  };
+}
+function readStatus(bytes,rxOnly=false){
+  if(bytes.at(-1)===0)bytes=bytes.subarray(0,bytes.length-1);
+  const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(data?.name!=='Dual154 ZOH'||data.version!==1||typeof data.ok!=='boolean')throw Error();
+  if(rxOnly?data.source!=='rx':data.source==='rx')throw Error();
+  if(!data.ok)return {ok:false};
+  // Only validated fields can reach the page or the in-memory history.
+  const out={ok:true};
+  for(const key of [...switches,'coherent','saved']){
+    if(typeof data[key]!=='boolean')throw Error();
+    out[key]=data[key];
+  }
+  for(const key of [...metrics,...retryCounters,'pan','short','channel','gain','path']){
+    if(retryCounters.includes(key)&&!(key in data))continue;
+    const [min,max]=ranges[key]||[0,['pan','short'].includes(key)?65535:Number.MAX_SAFE_INTEGER];
+    if(!Number.isSafeInteger(data[key])||data[key]<min||data[key]>max)throw Error();
+    out[key]=data[key];
+  }
+  if(typeof data.eui!=='string'||!/^[a-f0-9]{16}$/i.test(data.eui))throw Error();
+  out.eui=data.eui.toUpperCase();
+  if('lqi' in data){
+    if(!Number.isInteger(data.lqi)||data.lqi<0||data.lqi>255)throw Error();
+    out.lqi=data.lqi;
+  }
+  if(rxOnly){
+    for(const key of rxCounters){
+      if(!Number.isSafeInteger(data[key])||data[key]<0||data[key]>(key==='peak'?32:0xffffffff))throw Error();
+      out[key]=data[key];
+    }
+    out.source='rx';
+  }
+  // In v1 the wire field "spi" reflects the firmware's connected flag.
+  if('connected' in data&&typeof data.connected!=='boolean')throw Error();
+  out.connected=data.connected??data.spi;
+  return out;
+}
+
+let link=null,remembered=null,opening=false,closing=false,board=null,historyPoints=[];
+let transaction=0,dialogTask=null,rxMode=true;
+// The master returns an independent, receive-only measurement. Keep it out
+// of the live RX counter history and never change the user's channel field.
+let surveyResult=null,surveyError='',surveyBusy=false,surveyChannel=0;
+function surveyDecode(bytes){
+  if(bytes.at(-1)===0)bytes=bytes.subarray(0,bytes.length-1);
+  const x=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(x?.name!=='Dual154 ZOH'||x.version!==1||typeof x.ok!=='boolean'||x.source==='rx')throw Error();
+  if(!x.ok)return {ok:false,reason:['active','scan','restore'].includes(x.reason)?x.reason:'refused'};
+  const valid=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+  if(x.survey!==1 || !valid(x.channel,11,26) || !valid(x.suggested,11,26) ||
+     !valid(x.blocks,1,0xffffffff) || !valid(x.gain,0,5))throw Error();
+  for(const key of ['busy','mean','peak']){
+    if(!Array.isArray(x[key])||x[key].length!==16||
+       !x[key].every(n=>valid(n,0,key==='busy'?x.blocks:0xffffffff)))throw Error();
+  }
+  if(x.mean.some((n,i)=>n>x.peak[i]))throw Error();
+  const {channel,suggested,blocks,gain,busy,mean,peak}=x;
+  return {ok:true,channel,suggested,blocks,gain,busy,mean,peak,stamp:clock()};
+}
+const channelButtons=Array.from({length:16},(_,i)=>{
+  const ch=11+i,button=document.createElement('button');
+  button.type='button';
+  button.innerHTML='<span class="score"></span><span class="track"><span class="bar"></span><span class="mean"></span></span>'+ch;
+  button.onclick=()=>{if(surveyResult){surveyChannel=ch;drawSurvey()}};
+  $('channels').append(button);
+  return button;
+});
+function occupancy(n,total){
+  if(n===0||n===total)return n?'100%':'0%';
+  const pct=100*n/total;
+  return pct<0.1?'<0.1%':pct>99.9?'>99.9%':Number(pct.toFixed(1))+'%';
+}
+function drawSurvey(){
+  const r=surveyResult,peakMax=r?Math.max(...r.peak,1):1;
+  $('surveyLegend').hidden=!r;
+  $('surveyStats').hidden=!r;
+  $('surveyEmpty').hidden=!!r||surveyBusy;
+  $('surveySummary').className=surveyError?'warn':'';
+  $('surveySummary').textContent=surveyBusy?'Measuring 16 channels…':surveyError?'Survey incomplete':
+    r?'Channel '+surveyChannel+' · '+frequency(surveyChannel)+' MHz':'No survey yet';
+  $('surveyTime').textContent=r?'Measured at '+r.stamp+' · Gain '+r.gain:'';
+  $('surveyEmpty').textContent=surveyError||'Select a channel after scanning to inspect its energy and occupancy.';
+  $('surveyScale').textContent=r?'Peak bars · Mean lines · Occupancy %':'Relative energy · 2.4 GHz';
+  if(r){
+    $('surveyCurrent').textContent='Configured '+r.channel;
+    $('surveySuggestion').textContent='Suggested '+r.suggested;
+    const i=surveyChannel-11;
+    $('surveyBusy').textContent=number(r.busy[i])+' / '+number(r.blocks);
+    $('surveyRatio').textContent=occupancy(r.busy[i],r.blocks);
+    $('surveyMean').textContent=number(r.mean[i]);
+    $('surveyPeak').textContent=number(r.peak[i]);
+  }
+  for(const [i,button] of channelButtons.entries()){
+    const ch=i+11,pct=r?occupancy(r.busy[i],r.blocks):'—';
+    button.disabled=!r;
+    button.setAttribute('aria-pressed',String(!!r&&ch===surveyChannel));
+    button.className=r&&ch===r.suggested?'suggestion':r&&ch===r.channel?'active':'';
+    button.querySelector('.score').textContent=pct;
+    button.querySelector('.bar').style.height=(r?100*r.peak[i]/peakMax:0)+'%';
+    const mean=button.querySelector('.mean');
+    mean.hidden=!r;
+    mean.style.bottom='max(0px, calc('+(r?100*r.mean[i]/peakMax:0)+'% - 1px))';
+    button.title='Channel '+ch+' · '+frequency(ch)+' MHz'+(r?' · '+pct+' busy · Mean '+r.mean[i]+' · Peak '+r.peak[i]:'');
+    button.setAttribute('aria-label',button.title);
+  }
+}
+function surveyControls(verified,ready){
+  const active=board&&(board.phy||board.stream||board.connected);
+  $('surveyRun').disabled=!ready||!!active;
+  $('surveyMode').hidden=!rxMode||Boolean(link);
+  $('surveyMode').disabled=opening||closing;
+  $('surveyRefresh').hidden=rxMode||!link||!link.failures;
+  $('surveyRefresh').disabled=Boolean(link?.task);
+  $('surveyStop').hidden=rxMode||!verified||!active;
+  $('surveyStop').disabled=!ready;
+  $('surveyAction').textContent=surveyBusy?'Scanning…':surveyResult?'Scan again':'Scan channels';
+  $('surveyTip').textContent=surveyBusy?'Keep the master connected while it listens on channels 11 through 26.':
+    rxMode&&link?'Close diagnostics and stop Zigbee2MQTT, then select Maintenance · WEMO-ZOH-Z2M.':
+    rxMode||!link?'Stop Zigbee2MQTT, then connect to WEMO-ZOH-Z2M in maintenance mode.':
+    !verified?'A confirmed status from WEMO-ZOH-Z2M is required.':
+    active?'Stop the radio before scanning. The network will be unavailable during maintenance.':
+    'The master listens briefly on each channel. The suggestion favours low occupancy, then low mean energy.';
+}
+$('surveyMode').onclick=()=>selectMode(false);
+$('surveyRefresh').onclick=()=>run();
+$('surveyStop').onclick=()=>ask('MAINT');
+$('surveyRun').onclick=()=>run('SURVEY');
+drawSurvey();
+// The six mask bits are part of the master's WIRES wire format.
+// Draw only the intended network. A different measured endpoint is reported
+// separately, so a cross-connection cannot be mistaken for an instruction.
+const wires=[
+  ['SCK','D5','D5','#48c9fc','SPI clock', [101,218,25,218,25,425,373,425,373,230,645,230,645,218,721,218]],
+  ['MISO','D6','D6','#ffbb66','Receiver to master', [101,245,47,245,47,403,351,403,351,277,665,277,665,245,721,245]],
+  ['MOSI','D7','D7','#56e2ba','Master to receiver', [101,272,69,272,69,381,329,381,329,324,684,324,684,272,721,272]],
+  ['CS','D1','D8','#c3a8ff','SPI chip select', [279,191,313,191,313,136,624,136,624,299,721,299]],
+  ['ACK','D2','D2','#fa94b0','Urgent ACK and data ready', [279,218,345,218,345,183,647,183,647,25,963,25,963,218,899,218]],
+  ['TX_ACTIVE','D0','D1','#ffe278','Master transmitting', [101,191,51,191,51,52,332,52,332,89,670,89,670,51,939,51,939,191,899,191]],
+  ['Ground','G','G','#b4c7dd','Shared ground', [279,299,307,299,307,372,939,372,939,299,899,299]]
+];
+const wireGpio={D0:16,D1:5,D2:4,D5:14,D6:12,D7:13,D8:15};
+let wireResult=null,wireBusy=false,wireSelection=-1,wireError='';
+function wirePath(a){
+  let d='M'+a[0]+' '+a[1];
+  for(let i=2;i<a.length-2;i+=2){
+    const x=a[i],y=a[i+1];
+    const r=Math.min(11,Math.hypot(a[i-2]-x,a[i-1]-y)/2,Math.hypot(a[i+2]-x,a[i+3]-y)/2);
+    const near=j=>(x+Math.sign(a[j]-x)*r)+' '+(y+Math.sign(a[j+1]-y)*r);
+    d+=' L'+near(i-2)+' Q'+x+' '+y+' '+near(i+2);
+  }
+  return d+' L'+a.slice(-2).join(' ');
+}
+function wireSetup(){
+  const boards=$('wireBoards'),nets=$('wireNets');
+  // Keep SVG markup confined to immutable, local board geometry.
+  for(const x of [85,705]){
+    let marks='';
+    for(const [side,pins] of [['left',['RST','A0','D0','D5','D6','D7','D8','3V']],['right',['TX','RX','D1','D2','D3','D4','G','5V']]]){
+      const left=side==='left',dx=left?16:194;
+      pins.forEach((pin,i)=>{
+        const y=49+i*27;
+        marks+='<circle cx="'+dx+'" cy="'+y+'" r="7.5" stroke="#e8c378" stroke-width="3" fill="#0d263d"/>'+
+          '<text x="'+(left?29:181)+'" y="'+(y+5)+'" fill="#fff" font-size="14" text-anchor="'+(left?'start':'end')+'">'+pin+'</text>';
+        if(i<6)marks+='<rect x="'+(left?52:150)+'" y="'+(y-3)+'" width="8" height="6" fill="#e3bd78" rx="1"/>';
+      });
+    }
+    boards.insertAdjacentHTML('beforeend','<g transform="translate('+x+' 88)"><use href="#module"/>'+marks+'</g>');
+  }
+  for(const i of [5,3,4,0,1,2,6]){
+    const [name,a,b,color,about,points]=wires[i];
+    const y=[230,277,324,136,183,89,372][i],d=wirePath(points);
+    const text=(tx,word,c)=>'<text x="'+tx+'" y="'+(y+6)+'" text-anchor="middle" fill="'+c+'">'+word+'</text>';
+    const pad=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="8" fill="currentColor" stroke="#081626" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="#102139"/>';
+    nets.insertAdjacentHTML('beforeend','<g class="wireTrace" id="trace'+i+'" color="'+color+'"><title>'+about+'</title>'+
+      '<path fill="none" stroke="#101e33" stroke-width="10" d="'+d+'"/>'+
+      '<path class="wireLine" fill="none" stroke="currentColor" stroke-width="4.5" d="'+d+'"/>'+
+      pad(...points.slice(0,2))+pad(...points.slice(-2))+
+      '<rect x="394" y="'+(y-17)+'" width="212" height="34" rx="9" stroke="currentColor" stroke-width="1.5" class="traceTag" fill="#132944"/>'+
+      text(420,a,'#fff')+text(500,name,'currentColor')+text(580,b,'#fff')+'</g>');
+    const item=document.createElement('button');
+    item.type='button';item.id='signal'+i;
+    item.innerHTML='<span class="wireSwatch" style="background:'+color+'"></span><span>'+name+'</span><code>'+a+' → '+b+'</code><span class="wireResult" id="outcome'+i+'"></span>';
+    item.onclick=$('trace'+i).onclick=()=>{wireSelection=wireSelection===i?-1:i;wireRender()};
+    $('wireRows').append(item);
+  }
+}
+function wireDecode(bytes){
+  if(bytes.at(-1)===0)bytes=bytes.subarray(0,bytes.length-1);
+  const x=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  if(x?.name!=='Dual154 ZOH'||x.version!==1||typeof x.ok!=='boolean'||x.source==='rx')throw Error();
+  if(!x.ok)return {ok:false};
+  const mask=n=>Number.isInteger(n)&&n>=0&&n<64;
+  if(x.wire!==1||!Array.isArray(x.map)||x.map.length!==6||!x.map.every(mask)||typeof x.spi!=='boolean'||
+     ('low' in x&&!mask(x.low))||('attempted' in x&&typeof x.attempted!=='boolean')||
+     (x.spi&&x.attempted===false))throw Error();
+  for(const key of ['probeRetries','probeStage','probeDiff']){
+    if(key in x&&(!Number.isInteger(x[key])||x[key]<0||x[key]>0xffffffff))throw Error();
+  }
+  return {ok:true,map:x.map,spi:x.spi,low:x.low||0,attempted:x.attempted??true,stamp:clock(),
+    retries:x.probeRetries??0,stage:x.probeStage??0,diff:x.probeDiff??0};
+}
+function wireAnalysis(result){
+  const silent=result&&!result.map.some(Boolean)&&!result.spi;
+  const pins=wires.map(([name,tx,rx,color,about],i)=>{
+    if(i===6)return {label:'Manual',color,detail:'Check the ground wire separately. A shared USB ground can hide a missing G to G wire.'};
+    const guide=about+' · TX '+tx+' (GPIO'+wireGpio[tx]+') to RX '+rx+' (GPIO'+wireGpio[rx]+'). ';
+    if(!result)return {label:'Untested',color,detail:guide};
+    const mask=result.map[i],held=result.low&(1<<i);
+    const found=wires.slice(0,6).filter((_,j)=>mask&(1<<j)).map(w=>w[2]);
+    const multiple=found.length>1||result.map.some((m,j)=>j!==i&&(m&mask));
+    if(silent)return {label:'Unknown',color,detail:guide+'No receiver signatures. Check power, firmware and common ground.'};
+    if(!multiple&&((mask===(1<<i)&&i!==3&& !held)||(i===3&&result.spi&&(mask===0||mask===8))))
+      return {label:'Pass',color,cls:'good',detail:guide+(i===3?'SPI exchange confirmed chip select.':'Expected signature received.')};
+    let label,detail;
+    if(multiple){
+      label='Ambiguous';detail='Detected '+found.join(', ')+'. Check for joined lines or duplicate signatures.';
+    }else if(found.length&&mask!==(1<<i)){
+      label='Found '+found[0];detail='Detected RX '+found[0]+' instead. Check for swapped wires.';
+    }else if(held||i===3&&mask===8){
+      label=held?'Held low':'Unverified';detail='RX D8 has a pull-down. A low level alone cannot identify D8. Check the connection and rule out a short to ground.';
+    }else{
+      label='No signal';detail='No matching signature. Check this wire and both contacts.';
+    }
+    const suspect=i===3&&(held||mask===8)&&!multiple&&(!found.length||mask===8);
+    return {label,detail:guide+detail,color:suspect?'#ffbe61':'#ff737b',cls:suspect?'warn':'fault'};
+  });
+  return {silent,pins,matched:pins.filter(p=>p.cls==='good').length};
+}
+function wireRender(){
+  const verified=!!(board&&link&&!link.failures);
+  const busy=Boolean(link?.task||dialogTask||opening||closing||wireBusy);
+  const active=board&&(board.phy||board.stream||board.connected);
+  const rxLive=rxMode&&verified;
+  const r=wireResult;
+  const {silent,pins,matched}=wireAnalysis(r);
+  const complete=matched===6&&r?.spi;
+  $('wireTest').disabled=rxMode||!verified||busy||Boolean(active);
+  $('wireMode').hidden=!rxMode||Boolean(link);
+  $('wireMode').disabled=busy;
+  $('wireRefresh').hidden=rxMode||!link||!link.failures;
+  $('wireRefresh').disabled=busy;
+  $('wireStop').hidden=rxMode||!verified||!active;
+  $('wireStop').disabled=busy;
+  $('wireAction').textContent=wireBusy?'Testing…':r?'Test again':'Test wiring';
+  $('wireTip').textContent=wireBusy?'The master is checking all six signal pins. Keep both boards powered.':
+    rxMode&&link?'WEMO-SPI-SLAVE is read-only. Close diagnostics and stop Zigbee2MQTT, then select Maintenance · WEMO-ZOH-Z2M for a pin test.':
+    rxMode?'Stop Zigbee2MQTT, select Maintenance · WEMO-ZOH-Z2M and connect the master. The receiver needs power only.':
+    !link?'Stop Zigbee2MQTT and connect to WEMO-ZOH-Z2M. Keep the receiver powered. No second serial port is required.':
+    !verified?'Waiting for a status report from WEMO-ZOH-Z2M.':
+    active?'Stop the radio before testing. Releasing the USB port lets Zigbee2MQTT resume control.':
+    'Keep both boards powered. The master checks each signal and verifies SPI when the pin map permits.';
+  $('wireSummary').textContent=wireBusy?'Testing pins…':wireError?'Test incomplete':silent?'No receiver signatures':
+    complete?'All 6 signals verified':r?matched+' of 6 signals verified':rxLive?'Passive monitoring':'Reference diagram';
+  $('wireSummary').className=complete?'good':r&&!complete||wireError?'fault':'';
+  $('wireTime').textContent=r?r.stamp:'';
+  $('wireSpi').textContent=r?r.spi?'SPI exchange passed':r.attempted?'SPI exchange failed':'SPI check skipped':
+    rxLive?board.spi?'SPI active · Live RX report':'SPI inactive · Live RX report':'SPI not tested';
+  if(r?.retries)$('wireSpi').textContent+=' · '+r.retries+(r.retries===1?' retry':' retries');
+  if(r?.attempted&&!r.spi&&r.stage)$('wireSpi').textContent+=' · Step '+r.stage+
+    (r.diff?' · Mismatch 0x'+r.diff.toString(16).padStart(8,'0').toUpperCase():'');
+  $('wireSpi').className=r?.retries?'warn':(r?.spi||rxLive&&board.spi)?'good':r||rxLive?'warn':'';
+  $('wireDetected').replaceChildren();
+  const unexpected=r&&wireSelection>=0&&wireSelection<6?r.map[wireSelection]&~(1<<wireSelection):0;
+  $('wireLegend').textContent=unexpected?'Dashed line = expected path. White ring = receiver pin detected by the master.':
+    'Expected wiring · Antennas up, USB down. Select a signal to follow its path.';
+  for(const [i,p] of pins.entries()){
+    const item=$('signal'+i),trace=$('trace'+i),selected=wireSelection===i;
+    item.setAttribute('aria-pressed',String(selected));
+    item.firstChild.style.background=p.color;
+    $('outcome'+i).textContent=p.label;
+    $('outcome'+i).className='wireResult '+(p.cls||'');
+    trace.setAttribute('color',p.color);
+    trace.classList.toggle('faint',wireSelection!==-1&&!selected);
+    trace.classList.toggle('selected',selected);
+    if(unexpected&(1<<i)){
+      const [x,y]=wires[i][5].slice(-2);
+      $('wireDetected').insertAdjacentHTML('beforeend','<circle cx="'+x+'" cy="'+y+'" r="12" fill="#e83e52" stroke="white" stroke-width="3"/>'+
+        '<text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" fill="#fff">!</text>');
+    }
+    trace.querySelector('.wireLine').setAttribute('stroke-dasharray',p.cls==='fault'?'10 6':p.cls==='warn'?'3 5':'none');
+  }
+  $('wireDetail').textContent=wireError||pins[wireSelection]?.detail||
+    (silent?'Check receiver power, compatible firmware and shared ground. This result does not identify individual breaks.':
+    complete&&r.retries?'SPI recovered after retrying. If this happens often, inspect the contacts and cable length.':
+    complete?'All six signal paths and the SPI exchange passed at the time shown.':
+    r?'Select a flagged signal to compare the expected and detected pins.':
+    'The map shows expected connections. Live SPI status cannot verify individual wires.');
+}
+wireSetup();
+$('wireMode').onclick=()=>selectMode(false);
+$('wireRefresh').onclick=()=>run();
+$('wireMagnify').onclick=()=>{
+  const zoom=$('wireZoom').classList.toggle('magnified');
+  $('wireMagnify').setAttribute('aria-pressed',String(zoom));
+  $('wireMagnify').textContent=zoom?'Fit boards':'Zoom in';
+};
+$('wireStop').onclick=()=>ask('MAINT');
+$('wireTest').onclick=()=>run('WIRES');
+function selectMode(rx){
+  if(link||opening||closing||rxMode===rx)return;
+  // A port remembered in diagnostic mode must never become a write target.
+  rxMode=rx;remembered=null;
+  render(null,true);
+  if(navigator.serial)notice(rx?'Select the USB port for WEMO-SPI-SLAVE. Zigbee2MQTT can keep using WEMO-ZOH-Z2M.':
+    'Stop Zigbee2MQTT to free up WEMO-ZOH-Z2M, then select the SPI master’s port.');
+}
+function dirty(){return board&&configKeys.some(k=>$(k).value!==String(Number(board[k])))}
+function sync(){
+  const stale=link?.failures>0;
+  const verified=Boolean(link&&board&&!stale);
+  const ready=!rxMode&&verified&&!link.task&&!dialogTask;
+  $('lqi').textContent=verified&&board.phy&&board.stream&&board.spi&&board.connected&&board.rx&&board.lqi?board.lqi+' / 255':'—';
+  surveyControls(verified,ready);
+  $('rxMode').disabled=$('masterMode').disabled=Boolean(link||opening||closing);
+  $('rxMode').setAttribute('aria-pressed',String(rxMode));
+  $('masterMode').setAttribute('aria-pressed',String(!rxMode));
+  $('portLabel').textContent=rxMode?'WEMO-SPI-SLAVE':'WEMO-ZOH-Z2M';
+  $('settings').hidden=$('pollControls').hidden=$('clear').hidden=$('uptimeMs').hidden=rxMode;
+  $('rxExtra').hidden=$('readOnly').hidden=$('streamInfo').hidden=$('elapsedMs').hidden=!rxMode;
+  $('timeLabel').textContent=rxMode?'RX uptime':'SPI master uptime';
+  $('state').textContent=opening?'Opening…':closing?'Closing…':!link?'Offline':
+    stale?(rxMode?'No data':'Check status'):board?'Connected':rxMode?'Waiting…':'Checking…';
+  $('state').className='state'+(verified?' online':stale?' warn':'');
+  $('connectText').textContent=link?(rxMode?'Close diagnostics':'Release port'):remembered?'Reconnect':'Connect via USB';
+  $('connect').disabled=opening||closing||!navigator.serial||Boolean(link?.writing);
+  $('choose').hidden=Boolean(!remembered||link||opening||closing);
+  $('refresh').disabled=rxMode||!link||Boolean(link.task);
+  $('clear').disabled=!ready;
+  for(const key of configKeys)$(key).disabled=rxMode||!verified||Boolean(link?.writing);
+  $('apply').disabled=!ready||!dirty();
+  $('save').disabled=!ready||dirty()||board.saved||board.connected;
+  $('maint').hidden=rxMode||!(board?.connected||board?.phy||board?.stream);
+  $('maint').disabled=!ready;
+  $('flash').textContent=!board?'Not read yet':stale?'Check status':dirty()?'Modified':board.saved?'Saved to flash':'In RAM';
+  $('configHint').textContent=board?.connected?'The radio is running. Stop it and wait for confirmation before saving to flash.':
+    dirty()?'Apply the settings in RAM before saving them to flash.':
+    'Click Apply to update the settings in RAM. Save to flash keeps all four settings after a restart.';
+  wireRender();
+}
+function draw(){
+  const canvas=$('plot'),width=canvas.clientWidth,height=canvas.clientHeight;
+  if(!width||!height)return;
+  const scale=window.devicePixelRatio||1;
+  canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+  const ctx=canvas.getContext('2d');
+  ctx.scale(scale,scale);
+  const left=38,right=width-7,top=9,bottom=height-23;
+  const end=historyPoints.at(-1)?.time||0;
+  const points=historyPoints.filter(p=>p.time>=end-60000);
+  const peak=Math.max(1,...points.flatMap(p=>[p.rxRate,p.txRate]));
+  const ceiling=Math.ceil(peak/4)*4;
+  const x=t=>right-(end-t)*(right-left)/60000;
+  const y=n=>bottom-(bottom-top)*n/ceiling;
+  ctx.font='11px Consolas,monospace';ctx.fillStyle='#9eb3cf';ctx.strokeStyle='#263a55';
+  ctx.lineWidth=1;ctx.textAlign='right';
+  for(let i=0;i<=4;i++){
+    const value=i*ceiling/4,gy=Math.round(y(value))+.5;
+    ctx.beginPath();ctx.moveTo(left,gy);ctx.lineTo(right,gy);ctx.stroke();
+    ctx.fillText(String(value),left-8,gy+3);
+  }
+  for(let i=0;i<=4;i++){
+    const gx=Math.round(x(end-i*15000))+.5;
+    ctx.beginPath();ctx.moveTo(gx,top);ctx.lineTo(gx,bottom);ctx.stroke();
+    ctx.textAlign=i===0?'right':i===4?'left':'center';
+    ctx.fillText(i?'-'+(15*i)+' s':'0 s',gx,height-4);
+  }
+  $('plotEmpty').hidden=points.length>=2;
+  if(points.length<2)return;
+  for(const key of ['rxRate','txRate']){
+    ctx.strokeStyle=key==='rxRate'?'#4be0dc':'#ffb564';
+    ctx.setLineDash(key==='rxRate'?[]:[6,4]);ctx.lineWidth=2;ctx.beginPath();
+    for(let i=1;i<points.length;i++){
+      const p=points[i],prev=points[i-1],gy=y(p[key]);
+      if(i===1)ctx.moveTo(x(prev.time),gy);
+      else ctx.lineTo(x(prev.time),gy);
+      ctx.lineTo(x(p.time),gy);
+    }
+    ctx.stroke();
+  }
+  const last=points.at(-1);
+  canvas.setAttribute('aria-label','Latest interval in frames per second. RX '+last.rxRate.toFixed(1)+', TX '+last.txRate.toFixed(1));
+}
+function render(data,reset=false){
+  const preserve=!rxMode&&data&&!reset&&dirty();
+  const now=performance.now(),prev=historyPoints.at(-1);
+  const gap=prev?now-prev.time:0;
+  const available=data&&(!rxMode||data.spi);
+  if(!available||reset||!prev||gap>60000||data.rx<prev.rx||data.tx<prev.tx||
+     data.elapsedMs<prev.elapsedMs||data.listenMs<prev.listenMs||data.uptimeMs<prev.uptimeMs)historyPoints=[];
+  if(available){
+    const rate=k=>historyPoints.length&&gap>0?(data[k]-prev[k])*1000/gap:0;
+    historyPoints.push({time:now,rx:data.rx,tx:data.tx,rxRate:rate('rx'),txRate:rate('tx'),
+      elapsedMs:data.elapsedMs,uptimeMs:data.uptimeMs,listenMs:data.listenMs});
+    historyPoints=historyPoints.filter(p=>now-p.time<=60000).slice(-240);
+  }
+  if(!data||data.uptimeMs<board?.uptimeMs||data.phy||data.stream||data.connected){
+    wireResult=null;wireError='';wireBusy=false;
+  }
+  if(!data||data.uptimeMs<board?.uptimeMs||data.channel!==board?.channel||data.gain!==board?.gain){
+    surveyResult=null;surveyError='';surveyBusy=false;drawSurvey();
+  }
+  board=data;
+  $('last').textContent=data?clock():'—';
+  $('frequency').textContent=data?number(frequency(data.channel))+' MHz':'— MHz';
+  $('tuning').textContent=data?'Channel '+data.channel:'Channel unconfirmed';
+  $('firmware').textContent=data?'Dual154 ZOH · v1':'Dual154 ZOH';
+  $('streamInfo').textContent=data?.source==='rx'?'Report #'+number(data.seq):'No reports yet';
+  $('rxChannel').textContent=data?String(data.channel):'—';
+  $('rxGain').textContent=data?String(data.gain):'—';
+  $('rxPath').textContent=!data?'—':data.path===1?'1 · 0x1FE':'2 · 0x1E6';
+  $('rxDecode').textContent=!data?'—':data.coherent?'Coherent':'Differential';
+  // The boards may reboot independently. Only compare aligned deltas.
+  const base=historyPoints[0],elapsed=data?.elapsedMs-base?.elapsedMs,listened=data?.listenMs-base?.listenMs;
+  $('listenRate').textContent=elapsed>0&&listened>=0&&listened<=elapsed?
+    (listened/elapsed).toLocaleString('en-CA',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1}):'—';
+  $('seqLost').textContent=rxMode&&data?number(link?.seqLost??0):'—';
+  for(const key of rxCounters){
+    if(key==='seq')continue;
+    $(key).textContent=data?.[key]===undefined?'—':key==='elapsedMs'?duration(data[key]):
+      number(data[key])+(key==='peak'?' / 32':key==='rxHeap'?' B':'');
+  }
+  for(const key of [...metrics,...retryCounters]){
+    $(key).textContent=data?.[key]===undefined?'—':key.endsWith('Ms')?duration(data[key]):number(data[key])+(key==='heap'?' B':'');
+    $(key).classList.toggle('alert',Boolean(data?.[key])&&['errors','slips','drops'].includes(key));
+  }
+  $('retryHint').textContent=data&&retryCounters.some(k=>data[k]===undefined)?
+    'A dash means this firmware does not provide that counter.':
+    'Each request counts once. The TX graph excludes retransmissions.';
+  for(const key of switches){
+    $(key).textContent=!data?'—':data[key]?'Yes':'No';
+    $(key).className=!data?'':data[key]?'on':'off';
+  }
+  for(const key of ['pan','short'])$(key).textContent=data?'0x'+data[key].toString(16).padStart(4,'0').toUpperCase():'—';
+  $('eui').textContent=data?.eui||'—';
+  if(!preserve)for(const key of configKeys)$(key).value=data?String(Number(data[key])):'';
+  draw();sync();
+}
+
+function watchReceiver(session){
+  clearTimeout(session.watch);
+  session.watch=setTimeout(()=>{
+    if(link!==session)return;
+    session.failures=1;
+    report('No valid report in the last 4 seconds. Check WEMO-SPI-SLAVE, the USB cable and the RX firmware. The console is still listening.',true);
+    sync();
+  },4000);
+}
+// Unsolicited telemetry is the only admissible message on the second USB port.
+function telemetry(session,body){
+  if(body[0]!==0x80||body[1]!==6||body[2]!==0x81||body[3]!==0x78)return;
+  let data;
+  try{data=readStatus(body.subarray(4),true)}catch{return}
+  if(!data.ok)return;
+  const restart=board&&((data.elapsedMs-board.elapsedMs)>>>0)>=0x80000000;
+  if(board&&!restart){
+    const step=(data.seq-board.seq)>>>0;
+    if(!step||step>=0x80000000)return;
+    session.seqLost+=step-1;
+  }
+  const changed=!board||restart||session.failures||board.spi!==data.spi;
+  session.failures=0;session.reports++;
+  watchReceiver(session);
+  render(data,Boolean(changed));
+  if(changed)report(data.spi?'Receiving live reports. WEMO-ZOH-Z2M remains available to Zigbee2MQTT.':
+      'The receiver is connected. The SPI master is inactive. The counters show the last known values.',!data.spi);
+}
+// At most one maintenance transaction at a time. A timeout never replays a write.
+function packet(session,body){
+  if(link!==session)return;
+  if(session.rxOnly)return telemetry(session,body);
+  const pending=session.pending;
+  if(link!==session||!pending||body[0]!==pending.header||body[1]!==6)return;
+  if(body[2]===0){pending.fail('refused');return}
+  if(body[2]!==0x81||body[3]!==0x78)return;
+  try{
+    const data=pending.decode(body.subarray(4));
+    if(!data.ok)pending.fail(data.reason||'refused');
+    else pending.finish(data);
+  }catch{pending.fail('format')}
+}
+function exchange(session,command){
+  if(session.rxOnly||session!==link||!session.writer)throw Error('Read-only');
+  transaction=transaction%15+1;
+  const tid=transaction;
+  return new Promise((resolve,reject)=>{
+    const finish=(data,error)=>{
+      if(session.pending!==current)return;
+      clearTimeout(current.timer);
+      session.pending=null;
+      if(error)reject(error);
+      else resolve(data);
+    };
+    const decode=command==='WIRES'?wireDecode:command==='SURVEY'?surveyDecode:readStatus;
+    const current={header:0x80|tid,decode,finish,fail:err=>finish(null,err)};
+    session.pending=current;
+    current.timer=setTimeout(()=>current.fail('timeout'),command==='SURVEY'?10000:command==='SAVE'||command==='WIRES'?5000:2200);
+    session.writer.write(requestBytes(tid,command)).catch(()=>current.fail('write'));
+  });
+}
+async function run(command='',automatic=false){
+  const session=link;
+  if(!session||session.rxOnly||session.task||dialogTask)return;
+  if((command==='WIRES'||command==='SURVEY')&&(!board||session.failures||board.phy||board.stream||board.connected))return;
+  if(command==='SURVEY'){
+    surveyResult=null;surveyError='';surveyBusy=true;drawSurvey();
+  }
+  if(command==='WIRES'){
+    wireResult=null;wireError='';wireSelection=-1;wireBusy=true;
+  }
+  session.task=true;session.writing=Boolean(command);sync();
+  try{
+    let data=await exchange(session,command);
+    if(command==='SURVEY'){
+      if(link!==session)return;
+      if(data.channel!==board.channel)throw 'restore';
+      surveyResult=data;surveyChannel=data.suggested;
+      report('Survey complete. Channel '+data.channel+' retained. Suggested channel '+data.suggested+'.');
+      return;
+    }
+    if(command==='WIRES'){
+      if(link!==session)return;
+      wireResult=data;
+      const {matched,silent}=wireAnalysis(data);
+      report(silent?'No receiver signatures. Check power and wiring.':
+        'Wiring test finished. '+matched+' of 6 signals verified. '+(data.spi?'SPI passed.':data.attempted?'SPI failed.':'SPI check skipped.'),
+        matched!==6||!data.spi);
+      return;
+    }
+    if(command==='MAINT'){
+      // The SET reply can precede the end of the current radio window.
+      // Always verify with a fresh GET. Never chain a SAVE automatically.
+      for(let n=0;n<5;n++){
+        await new Promise(resolve=>setTimeout(resolve,250));
+        if(link!==session)return;
+        data=await exchange(session,'');
+        if(!data.connected&&!data.phy&&!data.stream)break;
+      }
+      if(data.connected||data.phy||data.stream)throw 'maintenance';
+    }
+    if(link!==session)return;
+    const initial=!board,recovered=Boolean(session.failures);
+    session.failures=0;
+    const config=command.startsWith('CONFIG ');
+    if(config&&command!=='CONFIG '+configKeys.map(k=>Number(data[k])).join(' '))throw 'mismatch';
+    if(command==='SAVE'&&!data.saved)throw 'mismatch';
+    if(command==='CLEAR')historyPoints=[];
+    render(data,initial||config);
+    if(initial)report('Dual154 ZOH detected. Release the port before restarting Zigbee2MQTT.');
+    else if(config)report('Settings applied in RAM and verified on the Wemos.');
+    else if(command==='MAINT')report('Radio shutdown confirmed. Zigbee2MQTT can restart the radio once you release the port.');
+    else if(command==='SAVE')report('The Wemos confirmed that the settings were saved to flash.');
+    else if(command==='CLEAR')report('Counters reset on the Wemos.');
+    else if(recovered)report('Connection restored.');
+    else if(!automatic)report('Coordinator status updated.');
+  }catch(error){
+    if(link!==session)return;
+    session.failures++;
+    const message=error==='restore'?'Channel restoration could not be confirmed. Check the master settings before restarting Zigbee2MQTT.':
+      error==='active'?'Stop the radio before scanning.':
+      error==='scan'?'The radio could not finish the channel measurements.':
+      command==='SURVEY'&&(error==='refused'||error==='format')?'The master did not return a valid survey. Check its firmware and radio status.':
+      command==='WIRES'&&(error==='refused'||error==='format')?
+      'The master did not confirm a wiring test. Check the firmware version and radio status.':
+      error==='refused'?'The board rejected the request.':
+      error==='maintenance'?'Radio shutdown was not confirmed. Saving is blocked.':
+      error==='format'?'The response is incompatible with Dual154 ZOH v1.':
+      error==='mismatch'?'The Wemos did not confirm the settings.':
+      error==='timeout'?'The request timed out. Check the port and the ZOH firmware.':
+      'USB communication failed.';
+    if(command==='WIRES')wireError=message;
+    if(command==='SURVEY')surveyError=message;
+    if(error==='write'||session.failures>=3){await disconnect(message,true);return}
+    report(message+(command?' Refresh before trying again.':''),true);
+  }finally{
+    session.task=false;session.writing=false;
+    if(link===session){
+      if(command==='SURVEY'){surveyBusy=false;drawSurvey()}
+      wireBusy=false;sync();
+    }
+  }
+}
+async function receive(session){
+  const feed=decoder(frame=>packet(session,frame));
+  try{
+    while(link===session){
+      const {done,value}=await session.reader.read();
+      if(done||link!==session)break;
+      feed(value);
+    }
+  }catch{}
+  if(link===session)await disconnect('USB connection lost. Plug the Wemos back in to resume.',true);
+}
+async function dispose(session){
+  if(!session)return true;
+  try{await session.reader?.cancel()}catch{}
+  try{session.reader?.releaseLock()}catch{}
+  try{session.writer?.releaseLock()}catch{}
+  try{if(session.opened)await session.port.close();return true}catch{return false}
+}
+async function disconnect(message,bad=false){
+  const session=link;
+  if(!session)return;
+  closing=true;link=null;
+  clearTimeout(session.watch);
+  if(!message)message=session.rxOnly?'Diagnostics closed. WEMO-ZOH-Z2M remains reserved for Zigbee2MQTT.':
+    'WEMO-ZOH-Z2M released. You can restart Zigbee2MQTT.';
+  if($('confirm').open)$('confirm').close();
+  dialogTask=null;
+  session.pending?.fail('closed');
+  render(null,true);
+  const closed=await dispose(session);
+  closing=false;sync();
+  if(closed)report(message,bad);
+  else report(session.rxOnly?'Could not confirm that the USB port for WEMO-SPI-SLAVE closed.':
+    'Could not confirm that the USB port closed. Check the port before restarting Zigbee2MQTT.',true);
+}
+async function connect(reuse){
+  if(opening||closing||link||!navigator.serial)return;
+  opening=true;sync();
+  let session=null;
+  try{
+    const port=reuse&&remembered?remembered:await navigator.serial.requestPort();
+    remembered=port;
+    session={port,rxOnly:rxMode,reports:0,seqLost:0,failures:0,task:!rxMode,writing:false,opened:false};
+    await port.open({baudRate:500000,dataBits:8,parity:'none',stopBits:1,flowControl:'none',bufferSize:16384});
+    session.opened=true;
+    session.reader=port.readable.getReader();
+    if(!session.rxOnly)session.writer=port.writable.getWriter();
+    link=session;opening=false;
+    if(session.rxOnly){
+      notice('Port opened in read-only mode. Waiting for receiver reports…');
+      sync();watchReceiver(session);receive(session);return;
+    }
+    notice('Checking the Dual154 ZOH firmware…');sync();
+    receive(session);
+    // D1 mini boards can restart when a serial handle is acquired.
+    await new Promise(resolve=>setTimeout(resolve,900));
+    if(link===session){session.task=false;await run()}
+  }catch(error){
+    await dispose(session);
+    if(error?.name==='NotFoundError')notice(rxMode?'Selection cancelled. Choose the USB port for WEMO-SPI-SLAVE.':
+      'Selection cancelled. Choose the USB port for WEMO-ZOH-Z2M.');
+    else report(rxMode?'WEMO-SPI-SLAVE is unavailable. Check the receiver’s cable and close any other consoles using this port.':
+      'WEMO-ZOH-Z2M is unavailable. Stop Zigbee2MQTT and close any other serial consoles, then try again.',true);
+  }finally{opening=false;sync()}
+}
+function ask(task){
+  if(!board||!link||link.rxOnly||link.task||dialogTask)return;
+  if(task==='SAVE'&&(board.connected||board.saved||dirty()))return;
+  if(task==='MAINT'&&!board.connected&&!board.phy&&!board.stream)return;
+  dialogTask=task;
+  const save=task==='SAVE';
+  $('question').textContent=save?'Save to flash?':'Reset counters?';
+  $('details').textContent=save?'After a restart, the Wemos will use channel '+board.channel+', RX gain '+board.gain+', RF path '+board.path+' and '+(board.coherent?'coherent':'differential')+' decoding.':
+    'The radio counters and graph will reset to zero. Settings and log entries will stay unchanged.';
+  $('accept').textContent=save?'Save':'Reset';
+  if(task==='MAINT'){
+    $('question').textContent='Stop the radio for maintenance?';
+    $('details').textContent='The two boards will stop listening and responding to devices. Zigbee2MQTT will need to restart the radio. This leaves flash memory unchanged.';
+    $('accept').textContent='Stop radio';
+  }
+  $('confirm').showModal();sync();
+}
+$('cancel').onclick=()=>$('confirm').close();
+$('confirm').onclose=()=>{dialogTask=null;sync()};
+$('accept').onclick=()=>{
+  const task=dialogTask;
+  dialogTask=null;$('confirm').close();
+  if(task&&link&&board)run(task);
+};
+$('rxMode').onclick=()=>selectMode(true);
+$('masterMode').onclick=()=>selectMode(false);
+$('connect').onclick=()=>link?disconnect():connect(true);
+$('choose').onclick=()=>connect(false);
+$('refresh').onclick=()=>run();
+$('apply').onclick=()=>{
+  const args=configKeys.map(k=>Number($(k).value));
+  if(args.every((x,i)=>Number.isInteger(x)&&x>=ranges[configKeys[i]][0]&&x<=ranges[configKeys[i]][1]))
+    run('CONFIG '+args.join(' '));
+};
+$('save').onclick=()=>ask('SAVE');
+$('maint').onclick=()=>ask('MAINT');
+$('clear').onclick=()=>ask('CLEAR');
+$('clearLog').onclick=()=>{$('events').replaceChildren();$('journalEmpty').hidden=false};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('yaml').textContent);notice('Template copied. Replace <serial-port> with the system port for WEMO-ZOH-Z2M.')}
+  catch{window.getSelection().selectAllChildren($('yaml'));notice('Text selected. Use your keyboard shortcut to copy it.')}
+};
+for(const item of document.querySelectorAll('nav button'))item.onclick=()=>{
+  for(const tab of document.querySelectorAll('nav button')){
+    tab.setAttribute('aria-pressed',String(item===tab));
+    $(tab.getAttribute('aria-controls')).hidden=tab!==item;
+  }
+  draw();
+};
+navigator.serial?.addEventListener('disconnect',event=>{
+  if(link&&event.target===link.port)disconnect('Wemos unplugged. Plug it back in, then reconnect the console.',true);
+});
+window.addEventListener('pagehide',()=>disconnect());
+window.addEventListener('resize',draw);
+new ResizeObserver(draw).observe($('plot'));
+setInterval(()=>{if(!document.hidden&&$('auto').checked&&link&&!link.rxOnly&&!dialogTask)run('',true)},2000);
+if(!navigator.serial)notice('Web Serial is unavailable. Open this file in Chrome or Edge on a desktop computer.',true);
+sync();draw();
+</script>
+</body>
+</html>
