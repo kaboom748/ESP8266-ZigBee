@@ -467,8 +467,10 @@ dialog .actions{justify-content:end}
   adapter: zoh
   port: &lt;serial-port&gt;
   baudrate: 500000
-  rtscts: false</pre>
-      <p class="strip">Replace <code>&lt;serial-port&gt;</code> with the system port assigned to <b>WEMO-ZOH-Z2M</b>. Merge these values into the existing <code>serial</code> section.</p>
+  rtscts: false
+advanced:
+  adapter_concurrent: 1</pre>
+      <p class="strip">Replace <code>&lt;serial-port&gt;</code> with the system port assigned to <b>WEMO-ZOH-Z2M</b>. Merge these values into your existing <code>serial</code> and <code>advanced</code> sections. <b>Important:</b> This coordinator requires <code>adapter_concurrent: 1</code> to prevent concurrent transmission failures.</p>
     </section>
   </div>
   <footer class="between"><span>Radio154 · Local Web Serial console</span><span><span id="portLabel">WEMO-SPI-SLAVE</span> · 500,000 baud · 8N1 · Spinel over HDLC</span></footer>
