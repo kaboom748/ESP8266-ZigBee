@@ -1,4 +1,5 @@
 -Zigbee2MQTT ZOH Coordinator supported with 2 wemo (SPI) USB
+
 -Router/Endpoint with 1 wemo
 
 <img width="508" height="678" alt="Capture d’écran 2026-12-27 230704" src="https://github.com/user-attachments/assets/a97ad01a-37cc-40f9-9319-7b409571bfd6" />
